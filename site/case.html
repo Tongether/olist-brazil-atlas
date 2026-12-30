@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Case Study · RJ Feb–Mar 2018 Review Collapse</title>
+  <style>
+    :root {
+      --bg: #0a101e;
+      --panel: #10182b;
+      --panel-2: #151f36;
+      --border: #222e47;
+      --ink: #eef2f8;
+      --muted: #8b9bb8;
+      --teal: #2dd4bf;
+      --teal-soft: rgba(45, 212, 191, 0.14);
+      --indigo: #818cf8;
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.15);
+      --rose: #f87171;
+      --rose-soft: rgba(248, 113, 113, 0.15);
+      --sans: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --serif: Georgia, "Times New Roman", "Noto Serif SC", serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); line-height: 1.6; -webkit-font-smoothing: antialiased; }
+    .num { font-variant-numeric: tabular-nums; }
+    a { color: var(--teal); text-decoration: none; }
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 22px; background: rgba(10, 16, 30, 0.94); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .back-btn, .ghost-btn {
+      background: var(--panel-2); color: var(--ink); border: 1px solid var(--border);
+      border-radius: 8px; padding: 6px 12px; font-family: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer;
+    }
+    .back-btn:hover, .ghost-btn:hover { border-color: var(--teal); color: var(--teal); }
+    .seg { display: inline-flex; background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; padding: 2px; }
+    .seg button {
+      appearance: none; border: 0; background: transparent; color: var(--muted);
+      font-family: inherit; font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 6px; cursor: pointer;
+    }
+    .seg button.active { background: #243352; color: #fff; }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 34px 22px 72px; }
+    .eyebrow { font-size: 11.5px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--rose); margin: 0 0 10px; }
+    h1 { font-family: var(--serif); font-size: clamp(28px, 4.2vw, 42px); font-weight: 400; line-height: 1.15; margin: 0 0 12px; }
+    .lead { font-size: 16px; color: #c5d0e6; max-width: 72ch; margin: 0 0 24px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 28px; }
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+      padding: 20px 22px; margin-bottom: 20px;
+    }
+    .kpi-card { margin-bottom: 0; padding: 16px 18px; }
+    .kpi-lbl { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 600; }
+    .kpi-val { font-family: var(--serif); font-size: 30px; line-height: 1.15; margin: 4px 0; font-variant-numeric: tabular-nums; }
+    .kpi-sub { font-size: 12px; color: var(--muted); }
+    .step-badge {
+      display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+      padding: 2px 9px; border-radius: 999px; background: var(--teal-soft); color: var(--teal); margin-bottom: 8px;
+    }
+    .step-badge.rose { background: var(--rose-soft); color: var(--rose); }
+    .step-badge.amber { background: var(--amber-soft); color: var(--amber); }
+    h2 { font-family: var(--serif); font-size: 22px; font-weight: 400; margin: 0 0 8px; }
+    .desc { font-size: 13.8px; color: #b7c4dc; margin: 0 0 16px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 8px 9px; border-bottom: 1px solid var(--border); text-align: left; font-variant-numeric: tabular-nums; }
+    th { font-size: 11.2px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); background: var(--panel-2); }
+    th.r, td.r { text-align: right; }
+    .pill { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+    .pill-rose { background: var(--rose-soft); color: var(--rose); }
+    .pill-teal { background: var(--teal-soft); color: var(--teal); }
+    .pill-amber { background: var(--amber-soft); color: var(--amber); }
+    .bar-row { margin-bottom: 10px; }
+    .bar-meta { display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 4px; }
+    .bar-track { height: 8px; background: #1c2842; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; }
+    .quote {
+      background: var(--panel-2); border-left: 3px solid var(--rose); border-radius: 0 8px 8px 0;
+      padding: 12px 14px; font-size: 13px;
+    }
+    .quote .pt { font-family: var(--serif); font-size: 13.8px; color: #f8fafc; margin: 0 0 6px; }
+    .quote .tr { color: var(--muted); margin: 0; font-size: 12.4px; }
+    .action-card {
+      background: var(--panel-2); border: 1px solid var(--border); border-top: 3px solid var(--teal);
+      border-radius: 8px; padding: 14px 16px;
+    }
+    .action-card.p0 { border-top-color: var(--rose); }
+    .action-card.p1 { border-top-color: var(--amber); }
+    .action-card h3 { font-size: 14.5px; margin: 6px 0 6px; }
+    .action-card p { font-size: 12.8px; color: #b7c4dc; margin: 0; }
+    .caveat {
+      background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.3);
+      border-radius: 8px; padding: 12px 16px; font-size: 12.5px; color: #fcd34d; margin-top: 20px;
+    }
+    pre.code {
+      background: #060911; border: 1px solid var(--border); border-radius: 8px;
+      padding: 14px; overflow-x: auto; font-family: var(--mono); font-size: 12px; color: #dbeafe; margin: 12px 0 0;
+    }
+    details summary { cursor: pointer; font-weight: 600; font-size: 13px; color: var(--teal); }
+    svg { width: 100%; height: auto; display: block; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a href="index.html" class="back-btn" id="back-link">← 返回巴西地图</a>
+    <div style="font-size:13px;font-weight:700;color:#cbd5e7;" id="nav-title">深度异动诊断案例 · RJ 2018.02–03</div>
+    <div class="seg" role="group" aria-label="Language">
+      <button class="lang-btn active" data-lang="zh">中文</button>
+      <button class="lang-btn" data-lang="es">ES</button>
+      <button class="lang-btn" data-lang="en">EN</button>
+    </div>
+  </header>
+
+  <main class="wrap" id="content"></main>
+
+  <script src="case_data.js"></script>
+  <script>
+    (() => {
+      const D = window.CASE_DATA;
+      let lang = "zh";
+      const fmt = (n) => Number(n).toLocaleString("en-US");
+
+      const COPY = {
+        zh: {
+          back: "← 返回巴西地图", nav: "深度异动诊断案例 · RJ 2018.02–03",
+          eyebrow: "FORENSIC CASE STUDY · 指标异动四步拆解",
+          title: "里约热内卢评分雪崩：为什么 2018 年 2–3 月超过三分之一订单打了 1–2 星？",
+          lead: "按「结果异动 → 是否延迟驱动 → 三段耗时拆锅 → 原话与支付交叉验证 → P0/P1 处方」完整复盘 Olist 第二大市场 RJ 从 10.4% 差评率暴涨到 36.2%，又在 4 月恢复至 14.5% 的真实过程。",
+          k1: "危机期差评率 (RJ)", k1n: "较 2017-09 基线 +25.8 pct",
+          k2: "危机期均分 (RJ)", k2n: "2018-01 为 3.86★ → 2018-03 跌至 3.26★",
+          k3: "晚 >3 天贡献总差评", k3n: "仅占 30.6% 单量却带来 71.6% 差评",
+          k4: "干线运输暴涨", k4n: "14.6d → 20.9d（审核与备货未恶化）",
+          s1_b: "STEP 1 · 锁定异常", s1_t: "RJ 同期受创远超 SP，且 4 月迅速回血",
+          s1_d: "对比同期圣保罗（SP）大盘基准，排除全平台功能事故或集体差评风潮。",
+          s2_b: "STEP 2 · 剥离变量", s2_t: "铁证：准时单根本没崩，全是“晚 >3 天”订单暴涨",
+          s2_d: "RJ 准时单差评率在危机前后几乎一条直线（12.6% → 13.5% → 11.6%）；晚 >3 天单量从 92 单暴增至 526 单（5.7 倍），直接制造 443 条差评。",
+          s3_b: "STEP 3 · 三段耗时拆锅", s3_t: "排除支付审核与卖家备货，100% 锁定跨州干线与末端",
+          s3_d: "危机期支付审核（0.31d）与卖家备货（2.89d）反而比基线更快；真正暴雷的是干线/末端配送（20.9d）。同一时期的 RJ 本地发货单仅 4.5 天、14.3% 差评。",
+          s4_b: "STEP 4 · 文本与支付验证", s4_t: "455 条文字差评原话佐证 + Boleto 现金客群最受伤",
+          s4_d: "不仅有近 4 成消费者在尚未收货时就打了差评，且现金已付的 Boleto 用户差评率高达 40.3%（高于信用卡 35.7%）。",
+          s5_b: "STEP 5 · 解决方案矩阵", s5_t: "如果我是当地产品/策略负责人，按 ROI 先做这 3 件事",
+          p01_tag: "P0 · 当天上线（最低成本）", p01_t: "熔断式动态 ETA + 签收前暂缓邀评",
+          p01_b: "当跨州线路近 7 天中位运输耗时高于基线 >3 天时，自动拉长下单页承诺 ETA，并把评价邀请推迟到确认签收后——直接堵住 38.0% “还没收到货先打 1 星”。",
+          p02_tag: "P0 · 中期治理（治本）", p02_t: "跨州承运商分流 + 本地库存加权",
+          p02_b: "同在 RJ，本地单仅 4.5d / 14.3% 差评，SP→RJ 却高达 22.0d / 44.5% 差评。干线拥堵期倾斜流量给本地卖家，并为 SP→RJ 主干引入 Correios 之外的备选专线。",
+          p03_tag: "P1 · 体验止损", p03_t: "Boleto 现金订单主动安抚与退款透明化",
+          p03_b: "Boleto 差评率（40.3%）高于信用卡（35.7%）：现金已付且无卡组织拒付保护，建议对卡在干线超期的 Boleto 单优先发送西/葡双语主动预警与清晰退款进度。",
+          caveat: "诚实边界说明：Olist 为 2016–2018 历史脱敏数据，不含外部承运商罢工/治安事件日志与页面埋点，因此上述归因锁定在“跨州干线履约段”的内部数据证据，不武断归结给某个未在数据中出现的外部新闻事件。",
+          sql_sum: "查看本案例背后的核心 SQLite SQL（07_case_rj_2018.sql）",
+          th_grp: "时期", th_del: "时效桶", th_n: "订单", th_bn: "1–2★", th_bp: "差评率",
+          th_ori: "发货州", th_tr: "干线天数", th_late: "延迟率",
+          th_pay: "支付方式", th_val: "均额",
+        },
+        en: {
+          back: "← Back to Brazil Map", nav: "Case Study · RJ Feb–Mar 2018",
+          eyebrow: "FORENSIC CASE STUDY · 4-LAYER DIAGNOSTIC",
+          title: "Rio de Janeiro's Review Collapse: Why 36% of Orders Got 1–2★ in Feb–Mar 2018",
+          lead: "Tracing Olist's #2 market from 10.4% bad reviews (Sep 2017) to 36.2% (Feb 2018) and back to 14.5% (Apr 2018) via baseline comparison, on-time vs late decomposition, 3-stage bottleneck splitting, review text, and payment risk.",
+          k1: "Peak Bad-Review % (RJ)", k1n: "+25.8 pp vs Sep 2017 (10.4%)",
+          k2: "Avg Rating Trough (RJ)", k2n: "3.86★ (Jan) → 3.26★ (Mar 2018)",
+          k3: "Share of Bad from >3d Late", k3n: "30.6% of orders drove 71.6% of bad reviews",
+          k4: "Carrier Transit Spike", k4n: "14.6d → 20.9d (approval/handover improved)",
+          s1_b: "STEP 1 · ISOLATE", s1_t: "RJ degraded nearly 3× worse than SP, then recovered in April",
+          s1_d: "Comparing RJ against São Paulo (SP) rules out a platform-wide product outage.",
+          s2_b: "STEP 2 · DECOMPOSE", s2_t: "On-time reviews stayed flat — volume shifted into Late >3d",
+          s2_d: "On-time RJ bad reviews barely moved (12.6% → 13.5% → 11.6%). Orders >3 days late jumped 5.7× (92 → 526), creating 443 bad reviews.",
+          s3_b: "STEP 3 · STAGE SPLIT", s3_t: "Not payments or sellers — 100% interstate carrier transit",
+          s3_d: "Approval (0.31d) and seller handover (2.89d) actually got faster. Meanwhile, intra-RJ orders took just 4.5d (14.3% bad) vs SP→RJ 22.0d (44.5% bad).",
+          s4_b: "STEP 4 · TEXT & PAYMENTS", s4_t: "Customer quotes confirm delivery waits; Boleto hurt most",
+          s4_d: "38.0% of text complaints said the item hadn't even arrived yet. Cash Boleto buyers posted a 40.3% bad-review rate (vs 35.7% credit card).",
+          s5_b: "STEP 5 · ACTION PLAN", s5_t: "3 prioritized fixes for a local product & ops lead",
+          p01_tag: "P0 · Same-Day (Lowest Cost)", p01_t: "Dynamic ETA buffer + delay review prompt until delivery",
+          p01_b: "Auto-widen promised ETA when 7-day rolling lane transit exceeds baseline by >3d, and hold review invites until confirmed delivery (targets the 38% 'not received yet' wave).",
+          p02_tag: "P0 · Structural Fix", p02_t: "Diversify SP→RJ carriers + boost local RJ inventory",
+          p02_b: "Intra-RJ took 4.5d (14.3% bad) vs SP→RJ 22.0d (44.5% bad). Shift ranking weight to local RJ sellers during trunk congestion and add non-Correios backup lanes.",
+          p03_tag: "P1 · Retention Guardrail", p03_t: "Proactive alerts & clear refunds for Boleto cash buyers",
+          p03_b: "Cash Boleto had the highest bad-review rate (40.3%) without chargeback protection. Prioritize proactive delay messaging and refund transparency.",
+          caveat: "Data boundary caveat: Olist is a 2016–2018 historical dataset without external carrier-incident logs or web clickstreams. Attribution strictly covers internal operational stages.",
+          sql_sum: "View core SQLite SQL behind this case (07_case_rj_2018.sql)",
+          th_grp: "Period", th_del: "Bucket", th_n: "Orders", th_bn: "1–2★", th_bp: "Bad %",
+          th_ori: "Origin", th_tr: "Transit", th_late: "Late %",
+          th_pay: "Payment", th_val: "Avg Val",
+        },
+        es: {
+          back: "← Volver al mapa", nav: "Caso · RJ Feb–Mar 2018",
+          eyebrow: "CASO DE ESTUDIO · DIAGNÓSTICO EN 4 CAPAS",
+          title: "Caída de calificaciones en Río (RJ): ¿por qué 36% dio 1–2★ en feb–mar 2018?",
+          lead: "Análisis real de la caída del segundo mayor mercado de Olist (10.4% → 36.2% reseñas bajas → 14.5% en abril) separando causas entre pagos, vendedores y transporte.",
+          k1: "Pico reseñas 1–2★ (RJ)", k1n: "+25.8 pp vs sep 2017 (10.4%)",
+          k2: "Nota promedio (RJ)", k2n: "3.86★ (ene) → 3.26★ (mar 2018)",
+          k3: "Reseñas bajas por >3d tarde", k3n: "30.6% pedidos = 71.6% reseñas bajas",
+          k4: "Salto en transporte", k4n: "14.6d → 20.9d (pago y vendedor mejoraron)",
+          s1_b: "PASO 1 · AISLAR", s1_t: "RJ cayó casi 3× más que SP y se recuperó en abril",
+          s1_d: "Comparar contra São Paulo (SP) descarta un fallo global de la plataforma.",
+          s2_b: "PASO 2 · DESCOMPONER", s2_t: "Pedidos a tiempo no empeoraron: explotó el retraso >3d",
+          s2_d: "En pedidos a tiempo, RJ casi no cambió (12.6% → 13.5% → 11.6%). Los pedidos >3d tarde subieron 5.7× (92 → 526).",
+          s3_b: "PASO 3 · ETAPAS", s3_t: "No fue pago ni vendedor: fue transporte interestatal",
+          s3_d: "Aprobación (0.31d) y despacho (2.89d) fueron más rápidos. Envío RJ→RJ tomó solo 4.5d (14.3% malas) vs SP→RJ 22.0d (44.5%).",
+          s4_b: "PASO 4 · TEXTO Y PAGOS", s4_t: "Las reseñas confirman la espera; Boleto sufrió más",
+          s4_d: "El 38.0% escribió que aún no recibía el pedido. Boleto registró 40.3% de reseñas bajas (vs 35.7% tarjeta).",
+          s5_b: "PASO 5 · ACCIONES", s5_t: "3 soluciones priorizadas para producto y operaciones",
+          p01_tag: "P0 · Rápido y barato", p01_t: "ETA dinámico + no pedir reseña antes de entregar",
+          p01_b: "Ampliar la fecha prometida cuando la ruta suba >3d y esperar confirmación de entrega antes de enviar encuesta.",
+          p02_tag: "P0 · Estructural", p02_t: "Más transportistas en SP→RJ y priorizar stock local",
+          p02_b: "Dar visibilidad a vendedores locales de RJ (4.5d) y sumar alternativas a Correios en la ruta SP→RJ.",
+          p03_tag: "P1 · Retención", p03_t: "Alertas claras para compradores de Boleto en efectivo",
+          p03_b: "Como Boleto tuvo 40.3% de reseñas bajas, priorizar avisos proactivos y seguimiento fácil de reembolso.",
+          caveat: "Límite de datos: Olist cubre 2016–2018 sin registros externos de incidentes logísticos ni analítica web; el análisis se limita a etapas internas.",
+          sql_sum: "Ver SQL SQLite real del caso (07_case_rj_2018.sql)",
+          th_grp: "Periodo", th_del: "Tramo", th_n: "Pedidos", th_bn: "1–2★", th_bp: "% Malas",
+          th_ori: "Origen", th_tr: "Tránsito", th_late: "Retraso",
+          th_pay: "Pago", th_val: "Ticket",
+        }
+      };
+
+      const t = (k) => COPY[lang][k] || COPY.zh[k];
+
+      function renderMonthlySvg() {
+        const yms = [...new Set(D.monthly.map(r => r.ym))];
+        const rj = yms.map(y => D.monthly.find(r => r.ym === y && r.st === "RJ"));
+        const sp = yms.map(y => D.monthly.find(r => r.ym === y && r.st === "SP"));
+        const W = 960, H = 260, PL = 48, PR = 26, PT = 26, PB = 38;
+        const cw = W - PL - PR, ch = H - PT - PB;
+        const maxV = 42;
+        const xAt = (i) => PL + (i / (yms.length - 1)) * cw;
+        const yAt = (v) => PT + ch - (v / maxV) * ch;
+        let svg = `<svg viewBox="0 0 ${W} ${H}">`;
+        // Crisis band (2018-02 to 2018-03)
+        const i0 = yms.indexOf("2018-02"), i1 = yms.indexOf("2018-03");
+        svg += `<rect x="${xAt(i0) - 22}" y="${PT}" width="${xAt(i1) - xAt(i0) + 44}" height="${ch}" fill="rgba(248,113,113,0.12)" rx="4"/>`;
+        svg += `<text x="${(xAt(i0) + xAt(i1)) / 2}" y="${PT + 14}" text-anchor="middle" font-size="11" font-weight="700" fill="#f87171">Crisis (2018.02–03)</text>`;
+        [0, 10, 20, 30, 40].forEach(v => {
+          svg += `<line x1="${PL}" y1="${yAt(v)}" x2="${W - PR}" y2="${yAt(v)}" stroke="#1e2a45" stroke-width="1"/>`;
+          svg += `<text x="${PL - 8}" y="${yAt(v) + 4}" text-anchor="end" font-size="11" fill="#8b9bb8">${v}%</text>`;
+        });
+        svg += `<polyline fill="none" stroke="#2dd4bf" stroke-width="2.2" points="${sp.map((r,i)=>`${xAt(i)},${yAt(r.bad_pct)}`).join(" ")}"/>`;
+        svg += `<polyline fill="none" stroke="#f87171" stroke-width="3" points="${rj.map((r,i)=>`${xAt(i)},${yAt(r.bad_pct)}`).join(" ")}"/>`;
+        rj.forEach((r, i) => {
+          svg += `<circle cx="${xAt(i)}" cy="${yAt(r.bad_pct)}" r="4" fill="#f87171"/>`;
+          svg += `<text x="${xAt(i)}" y="${yAt(r.bad_pct) - 9}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fca5a5">${r.bad_pct}%</text>`;
+          svg += `<text x="${xAt(i)}" y="${H - 14}" text-anchor="middle" font-size="11" fill="#8b9bb8">${yms[i].slice(2)}</text>`;
+        });
+        sp.forEach((r, i) => svg += `<circle cx="${xAt(i)}" cy="${yAt(r.bad_pct)}" r="3" fill="#2dd4bf"/>`);
+        svg += `<text x="${W - PR - 4}" y="${yAt(10) - 24}" text-anchor="end" font-size="11" font-weight="700" fill="#f87171">● RJ</text>`;
+        svg += `<text x="${W - PR - 44}" y="${yAt(10) - 24}" text-anchor="end" font-size="11" font-weight="700" fill="#2dd4bf">● SP</text>`;
+        svg += `</svg>`;
+        return svg;
+      }
+
+      function renderStageBars() {
+        const rows = [
+          { lbl: "2017-09 (Base)", r: D.monthly.find(x => x.ym === "2017-09" && x.st === "RJ") },
+          { lbl: "2018-01 (Pre)", r: D.monthly.find(x => x.ym === "2018-01" && x.st === "RJ") },
+          { lbl: "2018-02 (Crisis)", r: D.monthly.find(x => x.ym === "2018-02" && x.st === "RJ") },
+          { lbl: "2018-03 (Crisis)", r: D.monthly.find(x => x.ym === "2018-03" && x.st === "RJ") },
+          { lbl: "2018-04 (Recover)", r: D.monthly.find(x => x.ym === "2018-04" && x.st === "RJ") },
+        ];
+        const maxT = 26;
+        return rows.map(({ lbl, r }) => {
+          const wApp = (r.approval_days / maxT) * 100;
+          const wHand = (r.handover_days / maxT) * 100;
+          const wTran = (r.transit_days / maxT) * 100;
+          const tot = (r.approval_days + r.handover_days + r.transit_days).toFixed(1);
+          return `<div class="bar-row">
+            <div class="bar-meta"><span><strong>${lbl}</strong></span><span class="num">${r.approval_days}d + ${r.handover_days}d + <span style="color:${r.transit_days>=18?"var(--rose)":"var(--teal)"};font-weight:700">${r.transit_days}d</span> = ${tot}d</span></div>
+            <div style="display:flex;height:14px;background:#1c2842;border-radius:999px;overflow:hidden;gap:1px;">
+              <div style="width:${wApp}%;background:#818cf8" title="Approval ${r.approval_days}d"></div>
+              <div style="width:${wHand}%;background:#f59e0b" title="Seller handover ${r.handover_days}d"></div>
+              <div style="width:${wTran}%;background:${r.transit_days>=18?"#f87171":"#2dd4bf"}" title="Carrier transit ${r.transit_days}d"></div>
+            </div>
+          </div>`;
+        }).join("") + `<p style="font-size:11.5px;color:var(--muted);margin:10px 0 0;"><span style="color:#818cf8">■</span> Approval &nbsp; <span style="color:#f59e0b">■</span> Seller handover &nbsp; <span style="color:#2dd4bf">■</span>/<span style="color:#f87171">■</span> Carrier transit</p>`;
+      }
+
+      function render() {
+        document.documentElement.lang = lang === "zh" ? "zh-CN" : lang;
+        document.getElementById("back-link").textContent = t("back");
+        document.getElementById("nav-title").textContent = t("nav");
+        const cs = D.crisis_summary;
+        const grpLabel = { base: "2018-01", crisis: "2018-02..03", recovery: "2018-04" };
+        const delLabel = { ontime: "On-time", late_1_3: "Late 1–3d", late_gt3: "Late >3d" };
+        const payLabel = { credit_card: "Credit Card", boleto: "Boleto", voucher: "Voucher", debit_card: "Debit" };
+
+        document.getElementById("content").innerHTML = `
+          <p class="eyebrow">${t("eyebrow")}</p>
+          <h1>${t("title")}</h1>
+          <p class="lead">${t("lead")}</p>
+
+          <div class="kpi-grid">
+            <div class="card kpi-card"><div class="kpi-lbl">${t("k1")}</div><div class="kpi-val" style="color:var(--rose)">36.2%</div><div class="kpi-sub">${t("k1n")}</div></div>
+            <div class="card kpi-card"><div class="kpi-lbl">${t("k2")}</div><div class="kpi-val" style="color:var(--amber)">3.26★</div><div class="kpi-sub">${t("k2n")}</div></div>
+            <div class="card kpi-card"><div class="kpi-lbl">${t("k3")}</div><div class="kpi-val" style="color:var(--rose)">${cs.gt3_share_of_bad}%</div><div class="kpi-sub">${t("k3n")}</div></div>
+            <div class="card kpi-card"><div class="kpi-lbl">${t("k4")}</div><div class="kpi-val" style="color:var(--teal)">20.9d</div><div class="kpi-sub">${t("k4n")}</div></div>
+          </div>
+
+          <section class="card">
+            <span class="step-badge rose">${t("s1_b")}</span>
+            <h2>${t("s1_t")}</h2>
+            <p class="desc">${t("s1_d")}</p>
+            ${renderMonthlySvg()}
+          </section>
+
+          <section class="card">
+            <span class="step-badge">${t("s2_b")}</span>
+            <h2>${t("s2_t")}</h2>
+            <p class="desc">${t("s2_d")}</p>
+            <table>
+              <thead><tr><th>${t("th_grp")}</th><th>${t("th_del")}</th><th class="r">${t("th_n")}</th><th class="r">${t("th_bn")}</th><th class="r">${t("th_bp")}</th></tr></thead>
+              <tbody>${D.attribution.map(r => `<tr>
+                <td><strong>${grpLabel[r.grp]}</strong></td>
+                <td>${delLabel[r.delay_grp]}</td>
+                <td class="r">${fmt(r.n)}</td>
+                <td class="r">${fmt(r.bad_n)}</td>
+                <td class="r"><span class="pill ${r.bad_pct>=50?"pill-rose":(r.bad_pct>=20?"pill-amber":"pill-teal")}">${r.bad_pct.toFixed(1)}%</span></td>
+              </tr>`).join("")}</tbody>
+            </table>
+          </section>
+
+          <section class="card">
+            <span class="step-badge amber">${t("s3_b")}</span>
+            <h2>${t("s3_t")}</h2>
+            <p class="desc">${t("s3_d")}</p>
+            <div class="grid-2">
+              <div>${renderStageBars()}</div>
+              <div>
+                <table>
+                  <thead><tr><th>${t("th_ori")} → RJ</th><th class="r">${t("th_n")}</th><th class="r">${t("th_tr")}</th><th class="r">${t("th_late")}</th><th class="r">${t("th_bp")}</th></tr></thead>
+                  <tbody>${D.origins.map(o => `<tr>
+                    <td><strong>${o.origin}</strong></td>
+                    <td class="r">${fmt(o.orders)}</td>
+                    <td class="r" style="color:${o.transit_d>=18?"var(--rose)":"var(--teal)"}">${o.transit_d.toFixed(1)}d</td>
+                    <td class="r">${o.late_pct.toFixed(1)}%</td>
+                    <td class="r">${o.bad_pct.toFixed(1)}%</td>
+                  </tr>`).join("")}</tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <span class="step-badge">${t("s4_b")}</span>
+            <h2>${t("s4_t")}</h2>
+            <p class="desc">${t("s4_d")}</p>
+            <div class="grid-2">
+              <div>
+                ${D.keywords.map(k => `<div class="bar-row">
+                  <div class="bar-meta"><span>${k[lang]}</span><span class="num">${k.hits} (${k.pct}%)</span></div>
+                  <div class="bar-track"><div class="bar-fill" style="width:${Math.min(100,k.pct*2)}%;background:${k.key==="delay"||k.key==="not_received"?"var(--rose)":"var(--indigo)"}"></div></div>
+                </div>`).join("")}
+              </div>
+              <div>
+                <table>
+                  <thead><tr><th>${t("th_pay")}</th><th class="r">${t("th_n")}</th><th class="r">${t("th_val")}</th><th class="r">${t("th_bp")}</th></tr></thead>
+                  <tbody>${D.payments.map(p => `<tr>
+                    <td>${payLabel[p.payment_type] || p.payment_type}</td>
+                    <td class="r">${fmt(p.n)}</td>
+                    <td class="r">R$ ${p.avg_val.toFixed(0)}</td>
+                    <td class="r"><span class="pill ${p.bad_pct>=40?"pill-rose":"pill-amber"}">${p.bad_pct.toFixed(1)}%</span></td>
+                  </tr>`).join("")}</tbody>
+                </table>
+              </div>
+            </div>
+            <div class="grid-2" style="margin-top:16px;">
+              ${D.quotes.map(q => `<div class="quote"><p class="pt">[${q.score}★] “${q.pt}”</p><p class="tr">${q[lang]}</p></div>`).join("")}
+            </div>
+          </section>
+
+          <section class="card">
+            <span class="step-badge rose">${t("s5_b")}</span>
+            <h2>${t("s5_t")}</h2>
+            <div class="grid-3">
+              <div class="action-card p0"><span class="pill pill-rose">${t("p01_tag")}</span><h3>${t("p01_t")}</h3><p>${t("p01_b")}</p></div>
+              <div class="action-card p0"><span class="pill pill-rose">${t("p02_tag")}</span><h3>${t("p02_t")}</h3><p>${t("p02_b")}</p></div>
+              <div class="action-card p1"><span class="pill pill-amber">${t("p03_tag")}</span><h3>${t("p03_t")}</h3><p>${t("p03_b")}</p></div>
+            </div>
+            <details style="margin-top:16px;">
+              <summary>${t("sql_sum")} (${D.sql_ms} ms)</summary>
+              <pre class="code">${D.sql_text.replace(/&/g,"&amp;").replace(/</g,"&lt;")}</pre>
+            </details>
+          </section>
+
+          <div class="caveat">${t("caveat")}</div>
+        `;
+      }
+
+      document.querySelectorAll(".lang-btn").forEach(btn => btn.onclick = () => {
+        lang = btn.dataset.lang;
+        document.querySelectorAll(".lang-btn").forEach(b => b.classList.toggle("active", b.dataset.lang === lang));
+        render();
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>

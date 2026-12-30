@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Brasil E-Commerce Atlas · Olist Interactive Map</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <div>
+          <h1>Brasil E-Commerce Atlas</h1>
+          <span id="brand-sub">点击任意州，查看这里的买家/卖家偏好、支付与分期</span>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="seg" role="group" aria-label="Perspective">
+          <button id="mode-buyer" class="active teal" data-mode="buyer" data-i18n="mode_buyer">买家视角</button>
+          <button id="mode-seller" data-mode="seller" data-i18n="mode_seller">卖家视角</button>
+          <button id="mode-flows" data-mode="flows" data-i18n="mode_flows">全国航线</button>
+        </div>
+
+        <select id="layer-select" class="layer-sel" aria-label="Map color layer">
+          <option value="orders" data-i18n="layer_orders">着色：订单量</option>
+          <option value="boleto" data-i18n="layer_boleto">着色：Boleto 现金票据占比</option>
+          <option value="cc_inst" data-i18n="layer_inst">着色：信用卡均分期</option>
+          <option value="avg_days" data-i18n="layer_days">着色：平均送达天数</option>
+        </select>
+
+        <button id="compare-btn" class="ghost-btn" data-i18n="btn_compare">对比另一州</button>
+        <a href="case.html" class="ghost-btn" style="text-decoration:none;border-color:rgba(248,113,113,0.5);color:#fca5a5;" data-i18n="nav_case">深度案例 ↗</a>
+
+        <div class="seg" role="group" aria-label="Language">
+          <button class="lang-btn active" data-lang="zh">中文</button>
+          <button class="lang-btn" data-lang="es">ES</button>
+          <button class="lang-btn" data-lang="en">EN</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="map-stage" id="map-stage">
+        <svg id="br-svg" viewBox="0 0 760 740" role="img" aria-label="Interactive map of Brazil 27 states">
+          <defs>
+            <linearGradient id="arc-teal" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.9"/>
+              <stop offset="100%" stop-color="#2dd4bf" stop-opacity="0.95"/>
+            </linearGradient>
+          </defs>
+          <g id="layer-states"></g>
+          <g id="layer-arcs"></g>
+          <g id="layer-dots"></g>
+          <g id="layer-labels"></g>
+        </svg>
+
+        <div class="tooltip" id="tooltip"></div>
+
+        <div class="map-legend">
+          <div id="legend-title">订单量（对数缩放）</div>
+          <div class="legend-bar" id="legend-bar"></div>
+          <div class="legend-ends"><span id="legend-min">41</span><span id="legend-max">40,494</span></div>
+        </div>
+
+        <div class="map-hint">
+          <button id="reset-btn" class="ghost-btn" data-i18n="btn_overview">全国总览</button>
+          <button id="sql-open-btn" class="ghost-btn" data-i18n="btn_sql">查看 SQL</button>
+        </div>
+      </section>
+
+      <aside class="inspector" id="inspector"></aside>
+    </main>
+  </div>
+
+  <!-- Discreet SQL Modal -->
+  <div class="modal-backdrop" id="sql-modal" role="dialog" aria-modal="true" aria-label="SQL Queries">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 data-i18n="sql_modal_title">SQLite 真实查询脚本</h2>
+        <button id="sql-close-btn" class="ghost-btn" data-i18n="btn_close">关闭</button>
+      </div>
+      <div class="modal-body">
+        <div class="sql-nav" id="sql-nav"></div>
+        <div class="sql-pane" id="sql-pane"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="atlas_data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
